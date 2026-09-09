@@ -1,0 +1,8 @@
+/target
+/vendor
+Cargo.lock
+*.ptx
+*.cubin
+*.ll
+*.opt.ll
+simt-track/target/

@@ -1,0 +1,13 @@
+[package]
+name = "simt-track"
+version = "0.1.0"
+edition = "2024"
+
+[workspace]
+
+[dependencies]
+cuda-device = { path = "/home/a/.cargo/cuda-oxide/src/crates/cuda-device" }
+cuda-host = { path = "/home/a/.cargo/cuda-oxide/src/crates/cuda-host", features = ["async"] }
+cuda-core = "0.3.1"
+cuda-async = "0.3.1"
+tokio = { version = "1", features = ["rt", "rt-multi-thread", "macros"] }
