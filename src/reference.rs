@@ -67,7 +67,10 @@ pub fn count_errors(a: &[f32], b: &[f32], tol: f32) -> usize {
         if diff > tol {
             bad += 1;
             if bad <= 5 {
-                eprintln!("  mismatch[{}]: ref={:.6} gpu={:.6} diff={:.6}", i, x, y, diff);
+                eprintln!(
+                    "  mismatch[{}]: ref={:.6} gpu={:.6} diff={:.6}",
+                    i, x, y, diff
+                );
             }
         }
     }

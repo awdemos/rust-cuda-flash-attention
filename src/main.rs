@@ -1,6 +1,9 @@
 mod reference;
 
 #[cfg(feature = "tile")]
+mod cuda_flash_attention;
+
+#[cfg(feature = "tile")]
 mod tile_flash_attention;
 
 #[cfg(feature = "tile")]
@@ -94,12 +97,12 @@ fn main() -> anyhow::Result<()> {
         let v: Vec<f32> = (0..SEQLEN * D).map(|i| ((i % 5) as f32) / 5.0).collect();
 
         let t0 = Instant::now();
-        let fa_gpu = tile_flash_attention::run_flash_attention(&q, &k, &v, SEQLEN)?;
+        let fa_gpu = cuda_flash_attention::run_flash_attention_cuda(&q, &k, &v, SEQLEN, D)?;
         let fa_dt = t0.elapsed();
         let fa_cpu = reference::attention_reference(&q, &k, &v, SEQLEN, D);
         let fa_errors = reference::count_errors(&fa_cpu, &fa_gpu, 1e-2);
         println!(
-            "Tile flash-attention: {} errors in {:?} ({:.2} GFLOP/s)",
+            "CUDA flash-attention: {} errors in {:?} ({:.2} GFLOP/s)",
             fa_errors,
             fa_dt,
             flash_attention_gflops(SEQLEN, D, fa_dt)

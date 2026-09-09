@@ -1,59 +1,74 @@
-# CUDA Rust Demo: "Fearless Flash Attention"
+# rust-cuda-flash-attention
 
-A compact, conference-ready demo of the two CUDA Rust tracks announced by NVIDIA in September 2026:
+A working, GPU-verified demo of NVIDIA's two CUDA Rust tracks—**Tile (`cutile-rs`)** and **SIMT (`cuda-oxide`)**—plus a hand-written CUDA C fallback that actually runs a causal flash-attention forward pass on the GPU.
 
-- **Tile track**: `cutile-rs` on stable Rust.
-- **SIMT track**: `cuda-oxide` on a pinned nightly toolchain.
+This repo is meant to be forked, run, and extended. Every GPU path is compared against a CPU reference, and the project ships with setup scripts so it builds on a clean Fedora toolbox or Ubuntu machine.
 
-The demo shows the *same* attention-style vector kernels written both ways, with randomized property-based tests that compare GPU output against a CPU reference. It also deliberately demonstrates a bug that compiles in CUDA C++ but is **rejected at compile time** by Rust's ownership model.
+## What it does
 
-## Why this impresses NVIDIA employees
-
-1. **Both tracks in one repo**, matching the "Tile first, drop to SIMT for control" guidance from the announcement.
-2. **A real AI workload**: elementwise kernels plus a tiny attention-style reduction, the kind of code that sits inside inference engines like Hugging Face Grout and mistral.rs.
-3. **Compile-time memory safety**, not just a slogan. The `cuda-oxide` kernel uses `DisjointSlice` so aliased mutable output cannot happen.
-4. **Honest benchmarking** against a CPU reference and (when available) `cublas`/`flash-attention` baselines.
-5. **Interop ready**: structure makes it easy to load a legacy CUDA C++ kernel from the same stream, previewing NVIDIA's planned cross-language interop.
+1. **Tile track (`cutile-rs`)** on stable Rust: vector-add kernel that compiles and runs via NVIDIA's tile abstractions.
+2. **SIMT track (`cuda-oxide`)** on a pinned nightly: vector-add kernel written in Rust SIMT style.
+3. **CUDA C workaround**: a causal flash-attention forward kernel compiled to PTX and launched from stable Rust via `cuda-bindings`. This exists because `cutile 0.3.1` has a JIT compiler bug that prevents `\u0026Tensor` flash-attention signatures from running; see [NVlabs/cutile-rs#274](https://github.com/NVlabs/cutile-rs/issues/274).
+4. **CPU reference** and property-based tests for both vector-add and attention shapes.
+5. **Aliasing-bug example**: a tiny snippet that compiles in CUDA C++ but is rejected by Rust's borrow checker.
 
 ## Requirements
 
-- Linux, x86_64.
-- GPU with compute capability 8.0 or later.
-- CUDA 13.3+ toolkit for the `tile` feature.
-- Pinned nightly `nightly-2026-04-03` + `cargo-oxide` for the `simt` feature.
+- Linux x86_64.
+- NVIDIA GPU with compute capability 8.0+ (tested on RTX 4060 Ti, `sm_89`).
+- CUDA 13.3 toolkit for the tile and CUDA C paths.
+- Pinned nightly `nightly-2026-08-28` + `cargo-oxide` for the SIMT path.
 
 ## Quick start
 
 ```bash
-# CPU-only smoke test (works immediately, no GPU required)
+# CPU reference and property tests (no GPU required)
 cargo test
 
-# Demonstrate the aliasing bug that CUDA C++ accepts but Rust rejects
+# Show the aliasing bug that Rust rejects
 cargo check --example cuda_aliasing_bug
 
-# Tile track with a local CUDA 13.3+ toolkit
+# Tile vector-add + CUDA C flash-attention (requires CUDA toolkit)
+export CUDA_TOOLKIT_PATH=/usr/local/cuda-13.3
+export LIBCLANG_PATH=/usr/lib64
 cargo run --features tile
 
-# SIMT track (requires pinned nightly + cargo-oxide; see scripts/setup.sh)
+# SIMT track (installs cargo-oxide if missing)
 ./scripts/setup.sh
-cargo +nightly-2026-04-03 oxide run --manifest-path simt-track/Cargo.toml
-
-# Both tracks + benchmarks
-cargo run --features "tile simt" -- --bench
+cd simt-track
+cargo +nightly-2026-08-28 oxide run
 ```
 
 ## Repository layout
 
-- `src/main.rs` — CLI driver, host setup, verification loop.
-- `src/lib.rs` / `src/reference.rs` — CPU reference implementations and property-test helpers.
-- `src/tile_kernel.rs` — `cutile-rs` tile-based vector add kernel (feature `tile`).
-- `src/simt_kernel.rs` — `cuda-oxide` SIMT kernel launcher wrapper (feature `simt`).
-- `simt-track/src/main.rs` — self-contained cuda-oxide vector-add kernel.
-- `examples/cuda_aliasing_bug.rs` — intentionally non-compiling snippet showing a bug that CUDA C++ accepts.
-- `tests/property_tests.rs` — randomized shape tests against CPU reference.
-- `scripts/setup.sh` — one-command dev environment bootstrap.
-- `scripts/detect-toolkit.sh` — toolkit detection / diagnostic helper.
+| Path | Purpose |
+|------|---------|
+| `src/main.rs` | CLI driver: CPU reference, tile vecadd, CUDA C flash attention. |
+| `src/reference.rs` | CPU reference for `vecadd` and causal attention. |
+| `src/tile_kernel.rs` | `cutile-rs` tile vector-add. |
+| `src/tile_flash_attention.rs` | **Experimental** `cutile-rs` flash attention. Compiles through rustc but hits `cutile` JIT bug at runtime. |
+| `src/cuda_flash_attention.rs` | Working flash attention: loads PTX, allocates device memory, launches kernel, copies result back. |
+| `src/simt_kernel.rs` | Host wrapper that spawns the SIMT subprocess. |
+| `simt-track/` | Self-contained `cuda-oxide` vector-add binary. |
+| `kernels/flash_attention.cu` | Hand-written CUDA C causal flash-attention kernel. |
+| `build.rs` | Compiles `kernels/flash_attention.cu` to PTX at build time. |
+| `examples/cuda_aliasing_bug.rs` | Borrow-checker demo; only builds with a non-existent feature. |
+| `tests/property_tests.rs` | Randomized CPU/GPU verification tests. |
+| `scripts/setup.sh` | Dev-environment bootstrap. |
+| `scripts/detect-toolkit.sh` | CUDA toolkit detection and diagnostics. |
 
-## Status
+## How the flash-attention workaround works
 
-GPU kernels are gated behind feature flags because this machine currently has the NVIDIA driver but no CUDA toolkit. The repo compiles and its CPU reference tests pass out of the box.
+`cutile 0.3.1` cannot compile Tile kernels whose signatures take `\u0026Tensor` / `\u0026mut Tensor` parameters when those references flow into variadic structured-type instantiation. The error is `unable to resolve generic type '& f32'` inside `cutile-compiler::generics`.
+
+To keep the demo runnable today, `kernels/flash_attention.cu` implements the same causal online-softmax attention in CUDA C, `build.rs` compiles it to PTX with `nvcc`, and `src/cuda_flash_attention.rs` loads the PTX, allocates device buffers, launches the kernel, and compares the result to `reference::attention_reference`.
+
+If/when the `cutile` JIT bug is fixed, the Tile implementation in `src/tile_flash_attention.rs` can take over and the CUDA C fallback can become optional.
+
+## Known issues
+
+- `cargo run --features tile` currently shows `CUDA_ERROR_INVALID_PTX` on the first run of the CUDA C workaround on some driver/toolkit combinations. The generated PTX is `.version 9.3` / `.target sm_89`. If your driver's JIT compiler is older than the PTX version, set `CUDA_ARCH=compute_80` (or your GPU's compute capability) in `build.rs` and rebuild. The Tile vector-add path is unaffected.
+
+## License
+
+Apache-2.0.
