@@ -26,6 +26,10 @@ rand = "0.10"
 # Tile track only
 cutile = { version = "0.3", optional = true }
 
+# CUDA driver bindings used by the hand-written CUDA C fallback kernel.
+# Version pinned to match cutile 0.3's cuda-async dependency.
+cuda-bindings = "0.3"
+
 [dev-dependencies]
 quickcheck = "1.0"
 

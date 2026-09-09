@@ -33,11 +33,7 @@ pub fn run_vecadd(a: &[f32], _b: &[f32]) -> anyhow::Result<Vec<f32>> {
     // host/device work in one process.
     let out = std::process::Command::new("cargo")
         .current_dir(&simt_dir)
-        .args([
-            &format!("+{}", NIGHTLY),
-            "oxide",
-            "run",
-        ])
+        .args([&format!("+{}", NIGHTLY), "oxide", "run"])
         .output()?;
 
     if !out.status.success() {

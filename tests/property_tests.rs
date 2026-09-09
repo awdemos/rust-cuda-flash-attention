@@ -26,7 +26,12 @@ mod tests {
         let out_ones = reference::attention_reference(&q, &k, &ones, n, d);
         for i in 0..n {
             let row_sum: f32 = (0..d).map(|h| out_ones[i * d + h]).sum();
-            assert!((row_sum - d as f32).abs() < 1e-5, "row {} sum = {}", i, row_sum);
+            assert!(
+                (row_sum - d as f32).abs() < 1e-5,
+                "row {} sum = {}",
+                i,
+                row_sum
+            );
         }
     }
 
