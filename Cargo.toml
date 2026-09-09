@@ -1,0 +1,40 @@
+[package]
+name = "cuda-rust-demo"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.89"
+
+[lib]
+name = "cuda_rust_demo"
+path = "src/lib.rs"
+
+[[bin]]
+name = "cuda-rust-demo"
+path = "src/main.rs"
+
+[features]
+default = []
+# Tile track: stable Rust + CUDA 13.3 toolkit
+tile = ["dep:cutile"]
+# SIMT track: pinned nightly + cargo-oxide (feature-gated so stable builds)
+simt = []
+
+[dependencies]
+anyhow = "1.0"
+rand = "0.10"
+
+# Tile track only
+cutile = { version = "0.3", optional = true }
+
+[dev-dependencies]
+quickcheck = "1.0"
+
+[[example]]
+name = "cuda_aliasing_bug"
+path = "examples/cuda_aliasing_bug.rs"
+crate-type = ["bin"]
+required-features = ["never"]
+
+[workspace]
+members = []
+exclude = ["vendor", "simt-track"]
