@@ -48,14 +48,21 @@ pub fn run_vecadd(a: &[f32], _b: &[f32]) -> anyhow::Result<Vec<f32>> {
     let stdout = String::from_utf8_lossy(&out.stdout);
     println!("{}", stdout.trim());
 
-    // Try to extract the error count from the printed line so the host can
-    // report it honestly. If we can't parse it, report no errors.
+    // Extract the error count the simt-track example printed. Fail closed:
+    // an unparseable result is an error, not a silent pass.
     let errors = stdout
         .lines()
         .find(|l| l.contains("SIMT track:"))
         .and_then(|l| l.split_whitespace().nth(2))
         .and_then(|n| n.parse::<usize>().ok())
-        .unwrap_or(0);
-    let _ = errors;
+        .ok_or_else(|| {
+            anyhow::anyhow!(
+                "could not parse the 'SIMT track:' error count from simt-track output; \
+                 treating an unverified run as a failure"
+            )
+        })?;
+    if errors > 0 {
+        anyhow::bail!("simt-track reported {} mismatching element(s)", errors);
+    }
     Ok(vec![0.0; a.len()])
 }

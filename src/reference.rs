@@ -23,6 +23,12 @@ pub fn attention_reference(q: &[f32], k: &[f32], v: &[f32], n: usize, d: usize) 
         let mut scores = vec![0.0f32; n];
         let mut max_score = f32::NEG_INFINITY;
         for j in 0..n {
+            if j > i {
+                // Causal mask: row i may only attend to positions j <= i.
+                // exp(NEG_INFINITY - max) = 0 keeps softmax well-defined.
+                scores[j] = f32::NEG_INFINITY;
+                continue;
+            }
             let mut dot = 0.0f32;
             for h in 0..d {
                 dot += q[i * d + h] * k[j * d + h];
