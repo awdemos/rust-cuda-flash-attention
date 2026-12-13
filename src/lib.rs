@@ -2,6 +2,10 @@
 
 pub mod reference;
 
+// Also compiled into the lib so integration tests can exercise the real CUDA
+// kernel path (the binary keeps its own `mod` declaration in main.rs).
+pub mod cuda_flash_attention;
+
 use std::time::Duration;
 
 /// Elementwise addition reference.

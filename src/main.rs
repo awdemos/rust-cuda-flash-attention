@@ -89,8 +89,9 @@ fn main() -> anyhow::Result<()> {
 
     #[cfg(feature = "tile")]
     {
-        // Flash-attention demo: single-head, small seqlen.
-        const SEQLEN: usize = 64;
+        // Flash-attention demo: single-head. SEQLEN 128 spans two 64-row
+        // blocks so the demo exercises the causal mask across blocks.
+        const SEQLEN: usize = 128;
         const D: usize = 32;
         let q: Vec<f32> = (0..SEQLEN * D).map(|i| ((i % 7) as f32) / 7.0).collect();
         let k: Vec<f32> = (0..SEQLEN * D).map(|i| ((i % 11) as f32) / 11.0).collect();

@@ -25,6 +25,8 @@ extern "C" __global__ void flash_attention_fwd(
 
     const int row = blockIdx.x * blockDim.x + threadIdx.x;
     if (row >= seqlen) return;
+    // Static accumulator bound: acc[64] below — reject d outside (0, 64].
+    if (d <= 0 || d > 64) return;
 
     // Online softmax accumulators per row.
     float m = -INFINITY;
@@ -35,8 +37,10 @@ extern "C" __global__ void flash_attention_fwd(
     const float* q_row = q + row * d;
 
     for (int j = 0; j < seqlen; ++j) {
-        // Causal mask: skip positions j > row.
-        if (blockIdx.x == 0 && j > row) break;
+        // Causal mask: skip positions j > row. Applies in every block, not
+        // just the first — gating on blockIdx.x silently broke causality for
+        // seqlen > blockDim.x.
+        if (j > row) break;
 
         float dot = 0.0f;
         const float* k_row = k + j * d;
