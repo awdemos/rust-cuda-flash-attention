@@ -86,3 +86,11 @@ If the `cutile` JIT bug is fixed upstream, `src/tile_flash_attention.rs` can tak
 ## License
 
 See the `LICENSE` file at the repository root.
+
+---
+
+## Related book
+
+**[The Plan 9 and 9front Book](https://leanpub.com/the-plan-9-and-9front-book)** by Andrew White: using the system and developing native applications on Plan 9 and 9front, from install and namespaces to rio, acme, and building native apps.
+
+Read the free sample and details on [Leanpub](https://leanpub.com/the-plan-9-and-9front-book). Launch coupon link ($15): https://leanpub.com/the-plan-9-and-9front-book/c/P915
