@@ -89,8 +89,7 @@ See the `LICENSE` file at the repository root.
 
 ---
 
-## Related book
+## Related books
 
-**[The Plan 9 and 9front Book](https://leanpub.com/the-plan-9-and-9front-book)** by Andrew White: using the system and developing native applications on Plan 9 and 9front, from install and namespaces to rio, acme, and building native apps.
-
-Read the free sample and details on [Leanpub](https://leanpub.com/the-plan-9-and-9front-book). Launch coupon link ($15): https://leanpub.com/the-plan-9-and-9front-book/c/P915
+- **[CUDA Rust in Practice](https://leanpub.com/cuda-rust-in-practice)** by Andrew White: safe SIMT and tensor tile programming in Rust with `cuda-oxide` and `cuTile-rs`, from threads, blocks, and shared memory to reductions, softmax, and attention kernels. [Read the free sample](https://leanpub.com/read/cuda-rust-in-practice).
+- **[Managing Linux NVIDIA Drivers](https://leanpub.com/managing-linux-nvidia-drivers)** by Andrew White: a practical field guide to Linux NVIDIA driver installation, kernel modules, Secure Boot MOK signing, Wayland and power management, optimization, and GPU diagnostics. [Read the free sample](https://leanpub.com/read/managing-linux-nvidia-drivers).
