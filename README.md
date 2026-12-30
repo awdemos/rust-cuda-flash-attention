@@ -93,3 +93,10 @@ See the `LICENSE` file at the repository root.
 
 - **[CUDA Rust in Practice](https://leanpub.com/cuda-rust-in-practice)** by Andrew White: safe SIMT and tensor tile programming in Rust with `cuda-oxide` and `cuTile-rs`, from threads, blocks, and shared memory to reductions, softmax, and attention kernels. [Read the free sample](https://leanpub.com/read/cuda-rust-in-practice).
 - **[Managing Linux NVIDIA Drivers](https://leanpub.com/managing-linux-nvidia-drivers)** by Andrew White: a practical field guide to Linux NVIDIA driver installation, kernel modules, Secure Boot MOK signing, Wayland and power management, optimization, and GPU diagnostics. [Read the free sample](https://leanpub.com/read/managing-linux-nvidia-drivers).
+
+## Companion book
+
+This project is related to *CUDA Rust in Practice* by Andrew White (Rust GPU kernels with cuda-oxide and cutile-rs):
+
+- Companion repo: https://github.com/awdemos/cuda-rust-in-practice
+- Book on Leanpub (free short sample available): https://leanpub.com/cuda-rust-in-practice
