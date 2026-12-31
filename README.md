@@ -1,5 +1,7 @@
 # rust-cuda-flash-attention
 
+[![Sponsor on GitHub](https://img.shields.io/badge/Sponsor-GitHub%20Sponsors-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/awdemos)
+
 A Rust demo that runs a causal flash-attention forward pass on an NVIDIA GPU through three routes: NVIDIA's `cutile` tile API on stable Rust, a `cuda-oxide` SIMT binary under a pinned nightly toolchain, and a hand-written CUDA C kernel compiled to PTX and launched from Rust via `cuda-bindings`. Every GPU result is compared against a CPU reference implementation.
 
 Note: the repository is named `rust-cuda-flash-attention`, but the Cargo package and binary are both called `cuda-rust-demo`.
